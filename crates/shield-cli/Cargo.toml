@@ -1,0 +1,14 @@
+[package]
+name = "shield-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Zero-dependency CLI & stdio MCP server for rust-mcp-shield"
+
+[[bin]]
+name = "shield-cli"
+path = "src/main.rs"
+
+[dependencies]
+shield-core = { path = "../shield-core" }

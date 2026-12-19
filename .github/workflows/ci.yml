@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "sww/*"]
+  pull_request:
+
+jobs:
+  core-and-cli:
+    name: Zero-dep core & CLI (offline)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust 1.85 with clippy & rustfmt
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.85"
+          components: clippy, rustfmt
+
+      - name: Validate corpus JSON schema
+        run: |
+          python3 -c '
+          import json
+          data = json.load(open("data/mcp_attack_corpus.json", encoding="utf-8"))
+          assert len(data["samples"]) >= 40
+          assert data["stats"]["total"] == len(data["samples"])
+          print("Corpus OK:", data["stats"])
+          '
+
+      - name: Format check
+        run: cargo fmt --all --check
+
+      - name: Clippy (-D warnings)
+        run: cargo clippy --workspace --all-targets --offline -- -D warnings
+
+      - name: Test workspace (core + CLI + integration)
+        run: cargo test --workspace --offline
+
+      - name: Smoke-test CLI demo and benchmark
+        run: |
+          cargo run --release -p shield-cli --offline -- demo > /tmp/demo.json
+          cargo run --release -p shield-cli --offline -- bench --profile all
+
+  gateway-online:
+    name: Optional shield-gateway (online crates.io)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust 1.85
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.85"
+
+      - name: Check shield-gateway (http-proxy)
+        run: cargo check --manifest-path crates/shield-gateway/Cargo.toml --features http-proxy

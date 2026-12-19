@@ -1,0 +1,23 @@
+# Rust / Cargo build artifacts
+/target/
+**/target/
+Cargo.lock
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Runtime / audit logs / benchmark outputs
+*.log
+*.jsonl
+bench_report*.json
+ddg_trace*.json
+
+# Local env / secrets (never commit)
+.env
+.env.*
+!.env.example

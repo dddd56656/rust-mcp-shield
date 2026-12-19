@@ -1,0 +1,14 @@
+[package]
+name = "shield-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Zero-dependency Rust core for MCP Security Gateway & Prompt Firewall (MCP-Guard 3-stage + MindGuard DDG provenance)"
+
+[lib]
+name = "shield_core"
+path = "src/lib.rs"
+
+# Zero external dependencies — pure Rust `std` only.
+[dependencies]

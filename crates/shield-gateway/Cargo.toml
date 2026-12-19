@@ -1,0 +1,43 @@
+[workspace]
+resolver = "2"
+
+[package]
+name = "shield-gateway"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.85"
+description = "Optional HTTP + MCP reverse-proxy gateway wiring axum, tower, aho-corasick, and rmcp over shield-core"
+
+[features]
+default = ["http-proxy"]
+# Requires online `cargo fetch` for axum/tower/tokio/serde/aho-corasick.
+http-proxy = [
+    "dep:axum",
+    "dep:tower",
+    "dep:tokio",
+    "dep:serde",
+    "dep:serde_json",
+    "dep:aho-corasick",
+]
+# Optional official Rust MCP SDK (modelcontextprotocol/rust-sdk) integration.
+# Requires online `cargo fetch` for rmcp.
+rmcp-server = [
+    "http-proxy",
+    "dep:rmcp",
+]
+
+[dependencies]
+shield-core = { path = "../shield-core" }
+
+# --- External crates requiring online `cargo fetch` ---
+# Verified versions pinned per project design:
+aho-corasick = { version = "1.1.5", optional = true }
+axum = { version = "0.8.9", optional = true }
+tower = { version = "0.5.3", optional = true }
+rmcp = { version = "3.12.1", optional = true, features = ["server"] }
+
+# Supporting async/serialization crates (online `cargo fetch`):
+tokio = { version = "1.44", optional = true, features = ["rt-multi-thread", "macros", "net", "signal"] }
+serde = { version = "1.0", optional = true, features = ["derive"] }
+serde_json = { version = "1.0", optional = true }

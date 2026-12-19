@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/shield-core",
+    "crates/shield-cli",
+]
+# Optional networked gateway crate wired to real OSS crates (axum/tower/aho-corasick/rmcp).
+# Kept excluded from the default offline workspace resolution so `cargo check --offline`
+# stays 100% clean on air-gapped hosts. Build it explicitly on an online host via:
+#   cargo check --manifest-path crates/shield-gateway/Cargo.toml
+#   cargo build --release --manifest-path crates/shield-gateway/Cargo.toml --features http-proxy
+exclude = [
+    "crates/shield-gateway",
+]
+default-members = [
+    "crates/shield-core",
+    "crates/shield-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["Weiwei Su"]
+rust-version = "1.85"
